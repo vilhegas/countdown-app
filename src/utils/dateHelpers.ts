@@ -1,16 +1,31 @@
-import { CalculationResult } from '@/types/event';
+const MS_PER_DAY = 1000 * 60 * 60 * 24;
 
-export function calculateDaysRemaining(targetDate: Date): CalculationResult {
-  const today = new Date();
-  const normalizedToday = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-  const normalizedTarget = new Date(targetDate.getFullYear(), targetDate.getMonth(), targetDate.getDate());
-  
-  const diffTime = normalizedTarget.getTime() - normalizedToday.getTime();
-  const daysRemaining = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+export function normalizeDate(date: Date) {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+}
+
+export function calculateDaysRemaining(targetDate: Date, baseDate: Date = new Date()) {
+  const normalizedBase = normalizeDate(baseDate);
+  const normalizedTarget = normalizeDate(targetDate);
+
+  const diffTime = normalizedTarget.getTime() - normalizedBase.getTime();
+  const daysRemaining = Math.ceil(diffTime / MS_PER_DAY);
+
   const isPast = daysRemaining < 0;
-  
-  const message = generateMessage(daysRemaining, isPast);
-  
+  const isToday = daysRemaining === 0;
+
+  let message = '';
+
+  if (isToday) {
+    message = 'É hoje!';
+  } else if (isPast) {
+    message = 'Essa data já passou';
+  } else if (daysRemaining === 1) {
+    message = 'Falta 1 dia';
+  } else {
+    message = `Faltam ${daysRemaining} dias`;
+  }
+
   return {
     daysRemaining: Math.abs(daysRemaining),
     targetDate: normalizedTarget,
@@ -19,22 +34,37 @@ export function calculateDaysRemaining(targetDate: Date): CalculationResult {
   };
 }
 
-function generateMessage(days: number, isPast: boolean): string {
-  const absoluteDays = Math.abs(days);
-  
-  if (isPast) {
-    if (absoluteDays === 0) return 'É hoje! Mas o dia já está acabando...';
-    return `Este evento já passou há ${absoluteDays} ${absoluteDays === 1 ? 'dia' : 'dias'}.`;
-  }
-  
-  if (absoluteDays === 0) return '🎉 É hoje! Aproveite!';
-  if (absoluteDays === 1) return 'Só falta 1 dia! Prepare-se!';
-  if (absoluteDays <= 7) return `Faltam ${absoluteDays} dias! Está chegando!`;
-  if (absoluteDays <= 30) return `Faltam ${absoluteDays} dias. Logo logo chega!`;
-  return `Faltam ${absoluteDays} dias. Planeje com calma!`;
+export function formatDate(date: Date) {
+  return date.toLocaleDateString('pt-BR', {
+    day: '2-digit',
+    month: 'long',
+    year: 'numeric',
+  });
 }
 
-export function getEasterDate(year: number): Date {
+export function getNextOccurrence(month: number, day: number, baseDate: Date = new Date()) {
+  const year = baseDate.getFullYear();
+  const today = normalizeDate(baseDate);
+
+  let target = new Date(year, month, day);
+
+  if (normalizeDate(target) < today) {
+    target = new Date(year + 1, month, day);
+  }
+
+  return target;
+}
+
+export function getChristmasDate(year: number) {
+  return new Date(year, 11, 25);
+}
+
+export function getNewYearDate(year: number) {
+  return new Date(year, 0, 1);
+}
+
+// Algoritmo simples para calcular a Páscoa
+export function getEasterDate(year: number) {
   const a = year % 19;
   const b = Math.floor(year / 100);
   const c = year % 100;
@@ -47,35 +77,12 @@ export function getEasterDate(year: number): Date {
   const k = c % 4;
   const l = (32 + 2 * e + 2 * i - h - k) % 7;
   const m = Math.floor((a + 11 * h + 22 * l) / 451);
-  const month = Math.floor((h + l - 7 * m + 114) / 31) - 1;
+  const month = Math.floor((h + l - 7 * m + 114) / 31);
   const day = ((h + l - 7 * m + 114) % 31) + 1;
-  
-  return new Date(year, month, day);
+
+  return new Date(year, month - 1, day);
 }
 
-export function getNextOccurrence(month: number, day: number): Date {
-  const today = new Date();
-  const currentYear = today.getFullYear();
-  let date = new Date(currentYear, month, day);
-  const normalizedToday = new Date(currentYear, today.getMonth(), today.getDate());
-  
-  if (date < normalizedToday) {
-    date = new Date(currentYear + 1, month, day);
-  }
-  
-  return date;
-}
-
-export function formatDate(date: Date): string {
-  return date.toLocaleDateString('pt-BR', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  });
-}
-
-export function generateSuggestion(eventName: string, month: number, day: number): string {
-  const nextDate = getNextOccurrence(month, day);
-  const nextYear = nextDate.getFullYear();
-  return `Que tal planejar o ${eventName} de ${nextYear}? Será em ${formatDate(nextDate)}.`;
+export function generateSuggestion(eventName: string) {
+  return `Ver próxima data de ${eventName}`;
 }

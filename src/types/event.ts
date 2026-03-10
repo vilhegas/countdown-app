@@ -15,7 +15,12 @@ export interface CalculationResult {
   suggestion?: string;
 }
 
-export interface CustomEventInput {
+export interface SimulationInput {
   name: string;
   date: string;
+}
+
+export interface DisplayResult {
+  name: string;
+  result: CalculationResult;
 }
