@@ -43,7 +43,7 @@ export function TodaySimulationForm({ onSubmit }: TodaySimulationFormProps) {
     <form onSubmit={handleSubmit} className="space-y-4">
       <div>
         <label htmlFor="simulationName" className="block text-sm font-medium text-gray-700 mb-1">
-          Nome da Simulação
+          Nome do Evento
         </label>
         <input
           id="simulationName"
@@ -58,7 +58,7 @@ export function TodaySimulationForm({ onSubmit }: TodaySimulationFormProps) {
 
       <div>
         <label htmlFor="simulationDate" className="block text-sm font-medium text-gray-700 mb-1">
-          Data da Simulação
+          Data do Evento
         </label>
         <input
           id="simulationDate"

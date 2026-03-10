@@ -7,7 +7,7 @@ import {
   generateSuggestion,
   getEasterDate,
 } from '@/utils/dateHelpers';
-import { Event, DisplayResult, SimulationInput } from '@/types/event';
+import { Event, DisplayResult, SimulationInput, CustomDateRange  } from '@/types/event';
 
 export function useCountdown() {
   const [selectedEvent, setSelectedEvent] = useState<Event | null>(null);
@@ -35,14 +35,23 @@ export function useCountdown() {
     clearDisplayStates();
   }
 
-  function handleCustomSubmit(date: string) {
-    const parsedDate = new Date(`${date}T00:00:00`);
-    const result = calculateDaysRemaining(parsedDate);
+  function handleCustomSubmit(data: CustomDateRange) {
 
-    setCustomResult({
-      name: 'Data personalizada',
-      result,
-    });
+  const start = new Date(`${data.startDate}T00:00:00`);
+  const end = new Date(`${data.endDate}T00:00:00`);
+
+  const diffTime = Math.abs(end.getTime() - start.getTime());
+  const days = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+  setCustomResult({
+    name: 'Diferença entre datas',
+    result: {
+      daysRemaining: days,
+      targetDate: end,
+      isPast: false,
+      message: `Entre essas datas existem ${days} dias`
+    }
+  });
 
     setSelectedEvent(null);
     setSimulationResult(null);

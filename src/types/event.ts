@@ -24,3 +24,8 @@ export interface DisplayResult {
   name: string;
   result: CalculationResult;
 }
+
+export interface CustomDateRange {
+  startDate: string;
+  endDate: string;
+}
