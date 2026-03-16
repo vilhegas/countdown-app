@@ -5,7 +5,7 @@
 
 Interactive countdown timer application that dynamically tracks the time remaining until a specific date or event.
 
-[![Live Demo](https://img.shields.io/badge/🔗_LIVE_DEMO-000000?style=for-the-badge&logo=vercel&logoColor=white)]((https://countdown-app-smoky-five.vercel.app/))
+[![Live Demo](https://img.shields.io/badge/🔗_LIVE_DEMO-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://countdown-app-smoky-five.vercel.app/)
 
 </div>
 
